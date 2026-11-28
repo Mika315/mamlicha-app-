@@ -37,7 +37,7 @@ router.get('/', async (req, res) => {
     const recs = await Recommendation.find(filter)
       .sort({ createdAt: -1 })
       .limit(50)
-      .select('-email -embedding -deleteToken');
+      .select('-email -deleteToken');
 
     res.json({ success: true, data: recs });
   } catch (err) {
@@ -77,7 +77,6 @@ router.post('/', async (req, res) => {
       imageUrl: imageUrl || '',
       isAnonymous: Boolean(isAnonymous),
       email: hashedEmail,
-      embedding: [],
       deleteToken
     });
 
@@ -90,7 +89,6 @@ router.post('/', async (req, res) => {
 
     const saved = rec.toObject();
     delete saved.email;
-    delete saved.embedding;
     delete saved.deleteToken;
 
     res.status(201).json({ success: true, data: saved });

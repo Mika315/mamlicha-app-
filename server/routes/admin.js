@@ -26,7 +26,7 @@ router.get('/data/recommendations', requireAdmin, async (req, res) => {
   try {
     const recs = await Recommendation.find()
       .sort({ createdAt: -1 })
-      .select('-email -embedding');
+      .select('-email');
     res.json({ success: true, data: recs });
   } catch (err) {
     res.status(500).json({ success: false, message: err.message });
@@ -50,7 +50,7 @@ router.put('/data/recommendation/:id', requireAdmin, async (req, res) => {
     const update = {};
     allowed.forEach(k => { if (req.body[k] !== undefined) update[k] = req.body[k]; });
     const rec = await Recommendation.findByIdAndUpdate(req.params.id, update, { new: true, runValidators: true })
-      .select('-email -embedding');
+      .select('-email');
     if (!rec) return res.status(404).json({ success: false, message: 'לא נמצא' });
     res.json({ success: true, data: rec });
   } catch (err) {
