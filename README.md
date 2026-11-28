@@ -1,18 +1,18 @@
-[README.md](https://github.com/user-attachments/files/28954632/README.md)
-# Mamlicha Lach Bagadol 🩷
-### A Community Platform for Plus-Size Women
+# Mamlicha Lach Begadol 🩷
+### A Community Platform for Women with a Full Bust (D–L cups)
 
-> A full-stack web application that empowers plus-size women to share clothing recommendations, engage in community discussions, and find fashion advice tailored to their measurements.
+> A full-stack web application where women share clothing recommendations for a full bust (D–L cups), discuss fit and style in a community forum, and find advice based on their measurements.
 
 ---
 
 ## 🌐 Live Features
 
-- **Smart Recommendation Engine** — Filter clothing recommendations by chest circumference, cup size, category, and features
-- **Community Forum** — Post questions and replies with optional anonymity
-- **Image Uploads** — Attach photos to recommendations and forum posts via cloud storage
-- **Admin Dashboard** — Password-protected panel for content moderation with one-click email deletion links
-- **Email Notifications** — Automated admin alerts for every new submission
+- **Recommendations Search & Filters**: Browse recommendations filtered by chest circumference (60–150), cup size (D–L), category, and features, plus free-text search over description and store
+- **Submit a Recommendation**: Add product details and a photo, with a manual brush tool to blur parts of the image before upload
+- **Community Forum**: Post questions and replies with optional anonymity, with real-time search and pagination
+- **Image Uploads**: Photos are uploaded to cloud storage (Cloudinary) for both recommendations and forum posts
+- **Admin Dashboard**: Password-protected panel to edit and delete recommendations and forum posts
+- **Email Notifications**: Admin email for every new recommendation and forum post, with a one-click delete link
 
 ---
 
@@ -29,19 +29,25 @@
 | **Security** | bcryptjs (email hashing), crypto (secure delete tokens) |
 | **Config** | dotenv |
 | **Dev Tool** | nodemon |
-| **Frontend** | Vanilla HTML / CSS / JavaScript |
+| **Frontend** | Vanilla HTML / CSS / JavaScript (HTML5 Canvas for image blur) |
 
 ---
 
 ## 📁 Project Structure
 
 ```
-mamlicha/
+mamlicha-app-/
 ├── client/
-│   ├── index.html          # Home — browse recommendations
-│   ├── recommend.html      # Submit a new recommendation
+│   ├── index.html          # Home: browse and filter recommendations
+│   ├── recommend.html      # Submit a new recommendation (with image blur)
 │   ├── forum.html          # Community forum
-│   └── admin.html          # Admin panel (password-protected)
+│   ├── admin.html          # Admin panel (password-protected)
+│   ├── css/
+│   │   └── style.css
+│   └── js/
+│       ├── search.js       # Home page filters and results
+│       ├── recommend.js    # Submit form and image blur tool
+│       └── forum.js        # Forum posts, replies, and search
 │
 └── server/
     ├── index.js            # Express app entry point
@@ -66,7 +72,7 @@ mamlicha/
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `GET` | `/api/recommendations` | Fetch recommendations (supports filters) |
+| `GET` | `/api/recommendations` | Fetch recommendations (supports filters, max 50 results) |
 | `POST` | `/api/recommendations` | Submit a new recommendation |
 
 **Query filters:** `circumference`, `cup`, `category`, `features`, `q` (free-text search)
@@ -75,7 +81,7 @@ mamlicha/
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `GET` | `/api/forum` | Fetch all posts |
+| `GET` | `/api/forum` | Fetch posts (max 100, newest first) |
 | `POST` | `/api/forum` | Create a new post |
 | `POST` | `/api/forum/:id/reply` | Reply to a post |
 
@@ -89,13 +95,13 @@ mamlicha/
 
 | Method | Endpoint | Description |
 |--------|----------|-------------|
-| `POST` | `/api/admin/login` | Admin authentication |
-| `GET` | `/api/admin/data/recommendations` | All recommendations |
-| `GET` | `/api/admin/data/forum` | All forum posts |
-| `PUT` | `/api/admin/data/recommendation/:id` | Edit a recommendation |
-| `PUT` | `/api/admin/data/forum/:id` | Edit a forum post |
-| `DELETE` | `/api/admin/data/recommendation/:id` | Delete a recommendation |
-| `DELETE` | `/api/admin/data/forum/:id` | Delete a forum post |
+| `POST` | `/api/admin/login` | Admin login check |
+| `GET` | `/api/admin/data/recommendations` | All recommendations (admin password required) |
+| `GET` | `/api/admin/data/forum` | All forum posts (admin password required) |
+| `PUT` | `/api/admin/data/recommendation/:id` | Edit a recommendation (admin password required) |
+| `PUT` | `/api/admin/data/forum/:id` | Edit a forum post (admin password required) |
+| `DELETE` | `/api/admin/data/recommendation/:id` | Delete a recommendation (admin password required) |
+| `DELETE` | `/api/admin/data/forum/:id` | Delete a forum post (admin password required) |
 | `GET` | `/api/admin/delete/recommendation/:id?token=` | Token-based deletion via email link |
 | `GET` | `/api/admin/delete/forum/:id?token=` | Token-based deletion via email link |
 
@@ -104,8 +110,8 @@ mamlicha/
 ## ⚙️ Setup & Installation
 
 ```bash
-git clone https://github.com/your-username/mamlicha.git
-cd mamlicha
+git clone https://github.com/Mika315/mamlicha-app-.git
+cd mamlicha-app-
 npm install
 ```
 
@@ -139,9 +145,10 @@ npm start
 
 | Feature | Implementation |
 |---------|---------------|
-| **Email privacy** | User emails are hashed with bcrypt before storage — never stored in plain text |
-| **Secure deletion** | Each post/recommendation receives a `crypto.randomBytes(32)` delete token, sent only to the admin via email |
-| **Admin protection** | All admin routes require an `x-admin-password` header validated server-side |
+| **Email privacy** | Submitter emails are hashed with bcrypt before storage and are never returned by the API |
+| **Secure deletion** | Each recommendation and post receives a `crypto.randomBytes(32)` delete token, sent only to the admin via email |
+| **Admin protection** | Admin data routes require an `x-admin-password` header validated server-side |
+| **Image privacy** | Users can blur parts of a photo with a brush tool before upload. This is manual, not automatic face detection |
 | **Payload limits** | JSON and URL-encoded bodies capped at 20MB to prevent abuse |
 
 ---
@@ -150,9 +157,10 @@ npm start
 
 ### Recommendation
 ```
-circumference (Number) | cup (String) | category (String)
+circumference (60–150) | cup (D–L) | category
 store | link | features[] | description | imageUrl
-isAnonymous | email (hashed) | embedding[] | deleteToken | createdAt
+isAnonymous | email (hashed)
+deleteToken | createdAt
 ```
 
 ### ForumPost
@@ -163,4 +171,4 @@ email (hashed) | imageUrl | replies[] | deleteToken | createdAt
 
 ---
 
-*Built with JavaScript (Node.js / Express) — no frontend framework*
+*Built with JavaScript (Node.js / Express), no frontend framework*
