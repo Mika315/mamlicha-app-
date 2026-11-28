@@ -15,7 +15,6 @@ const recommendationSchema = new mongoose.Schema({
   imageUrl: { type: String, default: '' },
   isAnonymous: { type: Boolean, default: false },
   email: { type: String, default: '' }, // bcrypt-hashed
-  embedding: { type: [Number], default: [] },
   deleteToken: { type: String, default: '' },
   createdAt: { type: Date, default: Date.now }
 });
